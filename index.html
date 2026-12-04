@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — QEMS Nhóm 8</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/qems.css" />
+</head>
+<body>
+  <main class="login-split">
+    <section class="login-hero">
+      <div class="hero-brand">
+        <div class="hero-logo">QE</div>
+        <strong style="font-size:18px;">QEMS</strong>
+      </div>
+      <div class="hero-copy">
+        <h1>Hệ thống quản lý hồ sơ minh chứng kiểm định chất lượng CTĐT</h1>
+        <p>Đồng bộ danh mục chuẩn Bộ GD&amp;ĐT (TT 04/2025) và AUN-QA v4.0, quản lý phiên bản tệp (.docx / .pdf), kho vật lý và cổng chỉ đọc cho đoàn đánh giá ngoài.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>162</b><span>Minh chứng Bộ GD&amp;ĐT</span></div>
+          <div class="hero-stat"><b>159</b><span>Minh chứng AUN-QA v4.0</span></div>
+          <div class="hero-stat"><b>4</b><span>Vai trò phân quyền</span></div>
+        </div>
+      </div>
+      <div class="hero-foot">Nhóm 8 (Dũng · Nam · Sơn) — Giao diện Web &amp; Cổng đoàn kiểm định · HCMUNRE</div>
+    </section>
+
+    <section class="login-pane">
+      <div class="login-card">
+        <h2>Đăng nhập</h2>
+        <div class="sub">Dùng tài khoản hoặc chọn nhanh vai trò trải nghiệm</div>
+        <form id="loginForm">
+          <div class="field">
+            <label for="inpUser">Tên đăng nhập</label>
+            <input class="input" id="inpUser" value="admin.qems" required />
+          </div>
+          <div class="field">
+            <label for="inpPass">Mật khẩu</label>
+            <input class="input" id="inpPass" type="password" value="123456" required />
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px;">Đăng nhập</button>
+        </form>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:700;color:var(--text-2);">Vào nhanh theo vai trò</div>
+          <div class="role-grid">
+            <button type="button" class="role-btn" data-role="ADMIN">
+              <strong>Admin</strong>
+              <span>TS. Dương Thị Thúy Nga</span>
+            </button>
+            <button type="button" class="role-btn" data-role="DEAN">
+              <strong>Trưởng khoa</strong>
+              <span>PGS.TS. Trưởng khoa CNTT</span>
+            </button>
+            <button type="button" class="role-btn" data-role="LECTURER">
+              <strong>Giảng viên</strong>
+              <span>KS. Dũng (Phạm vi phân công)</span>
+            </button>
+            <button type="button" class="role-btn" data-role="ASSESSOR">
+              <strong>Đoàn ĐG ngoài</strong>
+              <span>Chế độ Chỉ đọc + Watermark</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/config/roles.js"></script>
+  <script src="assets/js/core/store.js"></script>
+  <script>
+    function enterAs(role) {
+      const st = window.QemsStore.get();
+      st.role = role;
+      st.selectedEvId = null;
+      window.QemsStore.save(st);
+      window.location.href = role === "ASSESSOR" ? "pages/portal.html" : "pages/catalog.html";
+    }
+    document.getElementById("loginForm").onsubmit = (e) => {
+      e.preventDefault();
+      enterAs("ADMIN");
+    };
+    document.querySelectorAll("[data-role]").forEach(btn => {
+      btn.onclick = () => enterAs(btn.dataset.role);
+    });
+  </script>
+</body>
+</html>
