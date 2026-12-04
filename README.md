@@ -8,7 +8,6 @@ GVHD: **TS. Dương Thị Thúy Nga**.
 - **TreeView 3 cấp lồng nhau** (`Tiêu chuẩn > Tiêu chí > Minh chứng`), thu gọn mặc định (chỉ hiện 8 Tiêu chuẩn), có nút `Mở rộng hết` / `Thu gọn hết` và ô tìm nhanh tự mở rộng nhánh khớp.
 - **Loại bỏ hoàn toàn:** Mã QR ở kho vật lý, menu *Năm học – Học kỳ*, file Excel trong minh chứng (chỉ dùng `.docx` và `.pdf`), và chữ *Ma trận* trên Cổng Đoàn đánh giá ngoài.
 - **Phân quyền lọc ngay trên cây:** `Giảng viên (KS. Dũng)` chỉ thấy đúng TC 1, TC 3, TC 5; `Đoàn đánh giá ngoài` bật chế độ chỉ đọc tuyệt đối + Watermark chéo + khóa Tải/In/Copy (kể cả trong modal *Xem danh mục gốc*).
-- **Tách file chuẩn GitHub:** 11 trang HTML độc lập (`index.html` + 10 trang `pages/*.html`), dùng chung `assets/css/qems.css` và `assets/js/components/appShell.js`.
 
 ## 2. Cách chạy nhanh tại máy
 - Mở trực tiếp `index.html` bằng trình duyệt (Chrome/Edge) hoặc dùng **Live Server** trong VS Code.
