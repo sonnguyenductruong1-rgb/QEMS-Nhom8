@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng quan — QEMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/qems.css" />
+</head>
+<body class="">
+  <div class="app-shell">
+    <!-- VÙNG 1: TOPBAR (56px CỐ ĐỊNH) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand-inline" href="dashboard.html">
+          <div class="brand-mark">Q</div>
+          <span>QEMS</span>
+        </a>
+        <div class="filter-chain">
+          <select class="sel" id="selLevel" aria-label="Bậc đào tạo">
+            <option value="DH">Đại học</option>
+            <option value="THS">Thạc sĩ</option>
+          </select>
+          <span class="sep">/</span>
+          <select class="sel" id="selMajor" aria-label="Ngành">
+            <option value="CNTT">Công nghệ thông tin</option>
+            <option value="HTTT">Hệ thống thông tin</option>
+          </select>
+          <span class="sep">/</span>
+          <select class="sel" id="selProgram" aria-label="Chương trình đào tạo">
+            <option value="7480201_CHUAN">CNTT (Chuẩn)</option>
+            <option value="7480201_UD">CNTT Ứng dụng</option>
+          </select>
+          <span class="sep">/</span>
+          <select class="sel" id="selStandardSet" aria-label="Bộ tiêu chuẩn">
+            <option value="MOET_2025">Bộ GD&amp;ĐT (TT 04/2025)</option>
+            <option value="AUN_QA_4_0">AUN-QA v4.0</option>
+            <option value="ASIIN">ASIIN</option>
+          </select>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <select class="sel" id="selRoleQuick" aria-label="Vai trò" style="border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary);font-weight:600;">
+          <option value="ADMIN">Admin</option>
+          <option value="DEAN">Trưởng khoa</option>
+          <option value="LECTURER">Giảng viên</option>
+          <option value="ASSESSOR">Đoàn đánh giá ngoài</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="btnLogout">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <!-- VÙNG 2: LEFT SIDEBAR (TREEVIEW 3 CẤP THU GỌN MẶC ĐỊNH) -->
+      <aside class="left-sidebar" id="leftSidebar">
+        <div class="side-head">
+          <span>Cây minh chứng</span>
+          <button class="btn-icon" id="btnToggleLeft" title="Thu gọn / Mở rộng">◂</button>
+        </div>
+        <div class="tree-controls">
+          <div class="tree-btn-row">
+            <button class="tree-mini-btn" id="btnTreeExpandAll" type="button">▾ Mở rộng hết</button>
+            <button class="tree-mini-btn" id="btnTreeCollapseAll" type="button">▸ Thu gọn hết</button>
+          </div>
+          <input class="tree-search" id="treeSearch" type="search" placeholder="Tìm nhanh mã / tên..." />
+        </div>
+        <div class="tree-body" id="treeBody">
+          <div class="tree-empty">Đang nạp danh mục...</div>
+        </div>
+      </aside>
+
+      <!-- VÙNG 3: MAIN CONTENT -->
+      <main class="main-content" id="mainContent">
+        <div class="page-head"><div class="page-title">Tổng quan</div></div>
+      </main>
+
+      <!-- VÙNG 4: RIGHT SIDEBAR (9 MỤC ĐIỀU HƯỚNG) -->
+      <aside class="right-sidebar" id="rightSidebar">
+        <div class="side-head">
+          <span>Chức năng</span>
+          <button class="btn-icon" id="btnToggleRight" title="Thu gọn / Mở rộng">▸</button>
+        </div>
+        <nav class="nav-list" id="rightNavList"></nav>
+      </aside>
+    </div>
+  </div>
+
+  <script src="../assets/js/config/roles.js"></script>
+  <script src="../assets/js/config/navigation.js"></script>
+  <script src="../assets/js/data/danh_muc_minh_chung.js"></script>
+  <script src="../assets/js/core/store.js"></script>
+  <script src="../assets/js/components/appShell.js"></script>
+  <script>
+
+    function renderDashboard() {
+      const main = document.getElementById("mainContent");
+      const esc = window.QemsStore.esc;
+      const { dataset, standards } = window.QemsStore.getFilteredTree(window.STATE);
+      const flat = window.QemsStore.flattenEvidences(standards);
+      const approved = flat.filter(e => e.status === "Đã duyệt").length;
+      const pending = flat.filter(e => e.status === "Chờ duyệt").length;
+      const drafting = flat.filter(e => e.status === "Đang soạn").length;
+      const missing = flat.filter(e => e.status === "Chưa có").length;
+      const pct = flat.length ? Math.round((approved / flat.length) * 100) : 0;
+
+      main.innerHTML = `
+        <div class="page-head">
+          <div class="page-title">
+            <span>Tổng quan</span>
+            <span class="badge b-info">${esc(dataset.name)}</span>
+          </div>
+          <div class="toolbar">
+            <a class="btn btn-outline btn-sm" href="catalog.html">Mở Danh mục minh chứng</a>
+            <button class="btn btn-primary btn-sm" id="btnDashOrig">Xem danh mục gốc</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Tổng minh chứng</div><div class="kpi-val">${flat.length}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Đã duyệt</div><div class="kpi-val" style="color:var(--ok);">${approved} (${pct}%)</div></div>
+          <div class="kpi-card"><div class="kpi-label">Chờ duyệt / Đang soạn</div><div class="kpi-val" style="color:var(--warn);">${pending + drafting}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Chưa có</div><div class="kpi-val" style="color:var(--muted);">${missing}</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Tiến độ theo Tiêu chuẩn</span><span class="badge b-gray">${standards.length} tiêu chuẩn</span></div>
+          <div class="tbl-wrap"><table class="tbl">
+            <thead><tr><th style="width:90px;">Mã</th><th>Tiêu chuẩn</th><th style="width:90px;">Tiêu chí</th><th style="width:100px;">Minh chứng</th><th style="width:120px;">Đã duyệt</th></tr></thead>
+            <tbody>
+              ${standards.map(s => {
+                const evs = s.criteria.flatMap(c => c.evidences);
+                const ok = evs.filter(e => e.status === "Đã duyệt").length;
+                const p = evs.length ? Math.round((ok / evs.length) * 100) : 0;
+                return `<tr>
+                  <td class="mono" style="font-weight:600;color:var(--primary);">${esc(s.code)}</td>
+                  <td>${esc(s.name)}</td>
+                  <td>${s.criteria.length}</td>
+                  <td>${evs.length}</td>
+                  <td><span class="badge ${p >= 60 ? "b-ok" : "b-warn"}">${ok}/${evs.length} (${p}%)</span></td>
+                </tr>`;
+              }).join("") || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Chưa có dữ liệu (0%)</td></tr>'}
+            </tbody>
+          </table></div>
+        </div>
+      `;
+      document.getElementById("btnDashOrig").onclick = () => window.QemsAppShell.openOriginalCatalogModal(window.STATE.filters.standardSet === "AUN_QA_4_0" ? "AUN_QA_4_0" : "MOET_2025");
+    }
+    window.QemsAppShell.mount("dashboard", renderDashboard);
+
+  </script>
+</body>
+</html>

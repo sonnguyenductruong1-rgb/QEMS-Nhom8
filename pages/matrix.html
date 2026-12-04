@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ma trận đối sánh — QEMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/qems.css" />
+</head>
+<body class="">
+  <div class="app-shell">
+    <!-- VÙNG 1: TOPBAR (56px CỐ ĐỊNH) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand-inline" href="dashboard.html">
+          <div class="brand-mark">Q</div>
+          <span>QEMS</span>
+        </a>
+        <div class="filter-chain">
+          <select class="sel" id="selLevel" aria-label="Bậc đào tạo">
+            <option value="DH">Đại học</option>
+            <option value="THS">Thạc sĩ</option>
+          </select>
+          <span class="sep">/</span>
+          <select class="sel" id="selMajor" aria-label="Ngành">
+            <option value="CNTT">Công nghệ thông tin</option>
+            <option value="HTTT">Hệ thống thông tin</option>
+          </select>
+          <span class="sep">/</span>
+          <select class="sel" id="selProgram" aria-label="Chương trình đào tạo">
+            <option value="7480201_CHUAN">CNTT (Chuẩn)</option>
+            <option value="7480201_UD">CNTT Ứng dụng</option>
+          </select>
+          <span class="sep">/</span>
+          <select class="sel" id="selStandardSet" aria-label="Bộ tiêu chuẩn">
+            <option value="MOET_2025">Bộ GD&amp;ĐT (TT 04/2025)</option>
+            <option value="AUN_QA_4_0">AUN-QA v4.0</option>
+            <option value="ASIIN">ASIIN</option>
+          </select>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <select class="sel" id="selRoleQuick" aria-label="Vai trò" style="border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary);font-weight:600;">
+          <option value="ADMIN">Admin</option>
+          <option value="DEAN">Trưởng khoa</option>
+          <option value="LECTURER">Giảng viên</option>
+          <option value="ASSESSOR">Đoàn đánh giá ngoài</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="btnLogout">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <!-- VÙNG 2: LEFT SIDEBAR (TREEVIEW 3 CẤP THU GỌN MẶC ĐỊNH) -->
+      <aside class="left-sidebar" id="leftSidebar">
+        <div class="side-head">
+          <span>Cây minh chứng</span>
+          <button class="btn-icon" id="btnToggleLeft" title="Thu gọn / Mở rộng">◂</button>
+        </div>
+        <div class="tree-controls">
+          <div class="tree-btn-row">
+            <button class="tree-mini-btn" id="btnTreeExpandAll" type="button">▾ Mở rộng hết</button>
+            <button class="tree-mini-btn" id="btnTreeCollapseAll" type="button">▸ Thu gọn hết</button>
+          </div>
+          <input class="tree-search" id="treeSearch" type="search" placeholder="Tìm nhanh mã / tên..." />
+        </div>
+        <div class="tree-body" id="treeBody">
+          <div class="tree-empty">Đang nạp danh mục...</div>
+        </div>
+      </aside>
+
+      <!-- VÙNG 3: MAIN CONTENT -->
+      <main class="main-content" id="mainContent">
+        <div class="page-head"><div class="page-title">Ma trận đối sánh</div></div>
+      </main>
+
+      <!-- VÙNG 4: RIGHT SIDEBAR (9 MỤC ĐIỀU HƯỚNG) -->
+      <aside class="right-sidebar" id="rightSidebar">
+        <div class="side-head">
+          <span>Chức năng</span>
+          <button class="btn-icon" id="btnToggleRight" title="Thu gọn / Mở rộng">▸</button>
+        </div>
+        <nav class="nav-list" id="rightNavList"></nav>
+      </aside>
+    </div>
+  </div>
+
+  <script src="../assets/js/config/roles.js"></script>
+  <script src="../assets/js/config/navigation.js"></script>
+  <script src="../assets/js/data/danh_muc_minh_chung.js"></script>
+  <script src="../assets/js/core/store.js"></script>
+  <script src="../assets/js/components/appShell.js"></script>
+  <script>
+
+    function renderMatrix() {
+      const main = document.getElementById("mainContent");
+      const esc = window.QemsStore.esc;
+      const moet = window.QemsStore.getRawDataset("MOET_2025").standards || [];
+      const aun = window.QemsStore.getRawDataset("AUN_QA_4_0").standards || [];
+      main.innerHTML = `
+        <div class="page-head"><div class="page-title"><span>Ma trận đối sánh</span><span class="badge b-info">Bộ GD&amp;ĐT ↔ AUN-QA v4.0</span></div></div>
+        <div class="card"><div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th style="width:90px;">Bộ GD&amp;ĐT</th><th>Tiêu chuẩn Bộ GD&amp;ĐT (162 MC)</th><th style="width:90px;">AUN-QA</th><th>Tiêu chuẩn AUN-QA v4.0 (159 MC)</th></tr></thead>
+          <tbody>
+            ${moet.map((m, i) => {
+              const a = aun[i] || { code: "—", name: "—" };
+              return `<tr>
+                <td class="mono" style="font-weight:600;color:var(--primary);">${esc(m.code)}</td>
+                <td>${esc(m.name)}</td>
+                <td class="mono" style="font-weight:600;color:var(--ok);">${esc(a.code)}</td>
+                <td>${esc(a.name)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table></div></div>`;
+    }
+    window.QemsAppShell.mount("matrix", renderMatrix);
+  
+  </script>
+</body>
+</html>
